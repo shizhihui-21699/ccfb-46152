@@ -1,0 +1,39 @@
+plugins {
+    id 'java'
+    id 'application'
+}
+
+// 零第三方依赖，仅使用 JDK 自带 API，保证离线可构建。
+// 不使用 toolchain 块：Homebrew 安装的 JDK 不在 Gradle 自动探测路径内。
+// 运行 Gradle 的 JVM 即编译 JVM；字节码目标固定 17，JDK 17/21/27 均可构建。
+java {
+    sourceCompatibility = JavaVersion.VERSION_17
+    targetCompatibility = JavaVersion.VERSION_17
+}
+
+repositories {
+    // 不声明任何外部仓库；本项目没有外部依赖。
+}
+
+application {
+    mainClass = 'gov.msa.cert.demo.DemoMain'
+}
+
+// 自带的轻量测试运行器（不依赖 JUnit），离线也能跑。
+tasks.register('testHarness', JavaExec) {
+    group = 'verification'
+    description = '运行全部内置单元测试（零依赖测试框架）'
+    classpath = sourceSets.test.runtimeClasspath
+    mainClass = 'gov.msa.cert.AllTests'
+}
+
+tasks.named('check') {
+    dependsOn 'testHarness'
+}
+
+compileJava {
+    options.encoding = 'UTF-8'
+}
+compileTestJava {
+    options.encoding = 'UTF-8'
+}
